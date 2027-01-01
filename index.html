@@ -153,6 +153,23 @@
       </article>
     </section>
 
+    <section class="section" aria-labelledby="autocode-heading">
+      <article class="card black">
+        <div class="brain" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="50" cy="50" r="40"/>
+            <path d="M36 38 24 50l12 12M64 38l12 12-12 12M55 34 45 66"/>
+          </svg>
+        </div>
+        <p class="eyebrow">Coding AI</p>
+        <h2 id="autocode-heading">Auto Code</h2>
+        <p class="muted" style="color:#c7c9cd;margin-top:18px">A coding chat app. Add your own free API key and start coding.</p>
+        <div class="actions">
+          <a class="btn light" id="autocode-download" href="#">Download app</a>
+        </div>
+      </article>
+    </section>
+
     <section class="section" aria-labelledby="build-heading">
       <div class="card" style="padding-bottom:8px">
         <p class="eyebrow">What I build</p>
@@ -198,5 +215,34 @@
     </footer>
   </main>
   <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+  <script>
+    document.getElementById('autocode-download').addEventListener('click', async function (e) {
+      e.preventDefault();
+      var btn = this;
+      var original = btn.textContent;
+      btn.textContent = 'Downloading...';
+      try {
+        var res = await fetch('autocode.b64');
+        if (!res.ok) throw new Error('fetch failed');
+        var b64 = (await res.text()).trim();
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        var blob = new Blob([bytes], {type: 'application/vnd.android.package-archive'});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'AutoCode.apk';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      } catch (err) {
+        alert('Download failed. Please try again.');
+      } finally {
+        btn.textContent = original;
+      }
+    });
+  </script>
 </body>
 </html>
